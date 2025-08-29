@@ -1,0 +1,169 @@
+﻿@model TicketApplication.Models.TicketsIndexViewModel
+@{
+    ViewData["Title"] = "All Tickets";
+
+    var f = Model.Filter;
+    string search = f.Search ?? "";
+    string status = f.Status ?? "";
+    string priority = f.Priority ?? "";
+    string category = f.Category ?? "";
+    string assigned_to = f.AssignedTo ?? "";
+    string sortBy = f.SortBy ?? "CreatedDate";
+    bool sortDesc = f.SortDesc;
+    int pageIndex = f.Page;
+    int pageSize = f.PageSize;
+    int pageCount = Model.PageCount;
+    string SortGlyph(string col) => string.Equals(sortBy, col, StringComparison.OrdinalIgnoreCase) ? (sortDesc ? " ↓" : " ↑") : "";
+    string NextDir(string col) => (string.Equals(sortBy, col, StringComparison.OrdinalIgnoreCase) && sortDesc) ? "asc" : "desc";
+}
+
+<h2 style="margin-bottom:6px;">All Tickets</h2>
+<p style="color:var(--muted);margin-bottom:16px;">Showing @Model.Items.Count of @Model.Total ticket(s) — page @pageIndex / @pageCount</p>
+
+<form method="get" class="filters card card-body">
+    <input name="search" placeholder="Search..." value="@search" />
+    <select name="status">
+        <option value="">All Statuses</option>
+        @foreach (var s in new[] { "open", "in_progress", "waiting_for_customer", "resolved", "closed" })
+        {
+            <option value="@s" selected="@(status == s ? "selected" : null)">@s.Replace("_", " ")</option>
+        }
+    </select>
+    <select name="priority">
+        <option value="">All Priorities</option>
+        @foreach (var p in new[] { "low", "medium", "high", "urgent" })
+        {
+            <option value="@p" selected="@(priority == p ? "selected" : null)">@p</option>
+        }
+    </select>
+    <select name="category">
+        <option value="">All Categories</option>
+        @foreach (var c in new[] { "technical", "billing", "feature_request", "bug_report", "general", "account" })
+        {
+            <option value="@c" selected="@(category == c ? "selected" : null)">@c.Replace("_", " ")</option>
+        }
+    </select>
+    <select name="assigned_to">
+        <option value="">All Assignees</option>
+        <option value="unassigned" selected="@(assigned_to == "unassigned" ? "selected" : null)">Unassigned</option>
+        <option value="agent@company.com" selected="@(assigned_to == "agent@company.com" ? "selected" : null)">agent@company.com</option>
+    </select>
+
+    <input type="hidden" name="page" value="@pageIndex" />
+    <input type="hidden" name="pageSize" value="@pageSize" />
+    <input type="hidden" name="sortBy" value="@sortBy" />
+    <input type="hidden" name="sortDir" value="@(sortDesc ? "desc" : "asc")" />
+
+    <div style="grid-column:1/-1;display:flex;gap:8px;">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a asp-action="Index" class="btn btn-ghost">Clear</a>
+        <a asp-action="ExportCsv"
+           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+           asp-route-sortBy="@sortBy" asp-route-sortDir="@(sortDesc ? "desc" : "asc")"
+           class="btn btn-ghost">⬇ Export CSV</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-body" style="padding:0;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                           asp-route-page="1" asp-route-pageSize="@pageSize" asp-route-sortBy="Title" asp-route-sortDir='@NextDir("Title")'>
+                            Title @(SortGlyph("Title"))
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                           asp-route-page="1" asp-route-pageSize="@pageSize" asp-route-sortBy="Status" asp-route-sortDir='@NextDir("Status")'>
+                            Status @(SortGlyph("Status"))
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                           asp-route-page="1" asp-route-pageSize="@pageSize" asp-route-sortBy="Priority" asp-route-sortDir='@NextDir("Priority")'>
+                            Priority @(SortGlyph("Priority"))
+                        </a>
+                    </th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                           asp-route-page="1" asp-route-pageSize="@pageSize" asp-route-sortBy="Category" asp-route-sortDir='@NextDir("Category")'>
+                            Category @(SortGlyph("Category"))
+                        </a>
+                    </th>
+                    <th>Customer</th>
+                    <th>Assigned</th>
+                    <th>
+                        <a asp-action="Index"
+                           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                           asp-route-page="1" asp-route-pageSize="@pageSize" asp-route-sortBy="CreatedDate" asp-route-sortDir='@NextDir("CreatedDate")'>
+                            Created @(SortGlyph("CreatedDate"))
+                        </a>
+                    </th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Items)
+                {
+                    <tr>
+                        <td>@t.Title</td>
+                        <td>@t.Status</td>
+                        <td>@t.Priority</td>
+                        <td>@t.Category</td>
+                        <td>@t.CustomerEmail</td>
+                        <td>@(t.AssignedTo ?? "—")</td>
+                        <td>@t.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-link">Open</a>
+                            <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-link">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@t.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this ticket?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link" style="color:var(--danger);">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (pageCount > 1)
+{
+    <nav aria-label="Tickets pagination" class="pager">
+        <a asp-action="Index"
+           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+           asp-route-page="@(pageIndex > 1 ? pageIndex - 1 : 1)" asp-route-pageSize="@pageSize" asp-route-sortBy="@sortBy" asp-route-sortDir="@(sortDesc ? "desc" : "asc")">
+            ‹ Prev
+        </a>
+
+        @for (int i = 1; i <= pageCount; i++)
+        {
+            if (i == pageIndex)
+            {
+                <span class="current">@i</span>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+                   asp-route-page="@i" asp-route-pageSize="@pageSize" asp-route-sortBy="@sortBy" asp-route-sortDir="@(sortDesc ? "desc" : "asc")">
+                    @i
+                </a>
+            }
+        }
+
+        <a asp-action="Index"
+           asp-route-search="@search" asp-route-status="@status" asp-route-priority="@priority" asp-route-category="@category" asp-route-assigned_to="@assigned_to"
+           asp-route-page="@(pageIndex < pageCount ? pageIndex + 1 : pageCount)" asp-route-pageSize="@pageSize" asp-route-sortBy="@sortBy" asp-route-sortDir="@(sortDesc ? "desc" : "asc")">
+            Next ›
+        </a>
+    </nav>
+}

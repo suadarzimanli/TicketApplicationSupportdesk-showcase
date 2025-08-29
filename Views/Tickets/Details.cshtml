@@ -1,0 +1,161 @@
+﻿@model TicketApplication.Models.TicketDetailsViewModel
+@{
+    ViewData["Title"] = "Ticket Details";
+    var t = Model.Ticket;
+
+    string StatusBadge(string s) => s switch
+    {
+        "open" => "badge badge-red",
+        "in_progress" => "badge badge-yellow",
+        "waiting_for_customer" => "badge",
+        "resolved" => "badge badge-green",
+        "closed" => "badge",
+        _ => "badge"
+    };
+    string PriorityBadge(string p) => p switch
+    {
+        "urgent" => "badge badge-red",
+        "high" => "badge badge-yellow",
+        "medium" => "badge",
+        "low" => "badge",
+        _ => "badge"
+    };
+}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div>
+        <a asp-action="Index" class="btn btn-link">← Back to list</a>
+        <h2 style="margin:6px 0 0;">@t.Title</h2>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+            <span class="@StatusBadge(t.Status)">@t.Status.Replace("_", " ")</span>
+            <span class="@PriorityBadge(t.Priority)">@t.Priority</span>
+            <span class="badge">@t.Category.Replace("_", " ")</span>
+        </div>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-id="@t.Id" class="btn">Edit</a>
+        <form asp-action="Delete" asp-route-id="@t.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this ticket?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+<div class="form-grid">
+    <!-- Left column -->
+    <div class="card full" style="grid-column:1 / span 1;">
+        <div class="card-body">
+            <h3 style="margin-top:0;">Description</h3>
+            <p style="white-space:pre-wrap;margin-bottom:12px;">@t.Description</p>
+
+            <div class="form-grid">
+                <div>
+                    <label>Status</label>
+                    <div>@t.Status.Replace("_", " ")</div>
+                </div>
+                <div>
+                    <label>Priority</label>
+                    <div>@t.Priority</div>
+                </div>
+                <div>
+                    <label>Category</label>
+                    <div>@t.Category.Replace("_", " ")</div>
+                </div>
+                <div>
+                    <label>Customer</label>
+                    <div>@t.CustomerEmail</div>
+                </div>
+                <div>
+                    <label>Assigned</label>
+                    <div>@(t.AssignedTo ?? "—")</div>
+                </div>
+                <div>
+                    <label>Due</label>
+                    <div>@(t.DueDate?.ToString("yyyy-MM-dd") ?? "—")</div>
+                </div>
+                <div>
+                    <label>Created</label>
+                    <div>@t.CreatedDate.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+                <div>
+                    <label>Updated</label>
+                    <div>@(t.UpdatedDate?.ToString("yyyy-MM-dd HH:mm") ?? "—")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="card" style="grid-column:2 / span 1;">
+        <div class="card-body">
+            <h4 style="margin-top:0;">Update Status</h4>
+            <form asp-action="UpdateStatus" method="post" class="form-actions">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@t.Id" />
+                <select name="status">
+                    @foreach (var s in new[] { "open", "in_progress", "waiting_for_customer", "resolved", "closed" })
+                    {
+                        <option value="@s" selected="@(t.Status == s ? "selected" : null)">@s.Replace("_", " ")</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+
+            <h4 style="margin-top:16px;">Assign</h4>
+            <form asp-action="UpdateAssignee" method="post" class="form-actions">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@t.Id" />
+                <select name="assignedTo">
+                    <option value="" selected="@(string.IsNullOrWhiteSpace(t.AssignedTo) ? "selected" : null)">Unassigned</option>
+                    <option value="agent1@company.com" selected="@(t.AssignedTo == "agent1@company.com" ? "selected" : null)">John Smith (Technical)</option>
+                    <option value="agent2@company.com" selected="@(t.AssignedTo == "agent2@company.com" ? "selected" : null)">Sarah Johnson (Billing)</option>
+                    <option value="agent3@company.com" selected="@(t.AssignedTo == "agent3@company.com" ? "selected" : null)">Mike Davis (General)</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card full" style="grid-column:1 / -1;">
+        <div class="card-body">
+            <h3 style="margin-top:0;">Comments (@Model.Comments.Count)</h3>
+
+            @if (Model.Comments.Count == 0)
+            {
+                <p style="color:var(--muted);">No comments yet.</p>
+            }
+            else
+            {
+                <ul style="list-style:none;padding:0;margin:0;">
+                    @foreach (var c in Model.Comments)
+                    {
+                        <li style="padding:10px 0;border-bottom:1px solid var(--border);">
+                            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">
+                                @c.CreatedDate.ToString("yyyy-MM-dd HH:mm") • @(c.AuthorName ?? "Agent") • @(c.IsInternal ? "Internal note" : "Public")
+                            </div>
+                            <div style="white-space:pre-wrap;">@c.Content</div>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <form asp-action="AddComment" method="post" style="margin-top:12px;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ticketId" value="@t.Id" />
+                <div class="form-grid">
+                    <div class="full">
+                        <label>Add comment</label>
+                        <textarea name="content" rows="4"></textarea>
+                    </div>
+                    <div>
+                        <label><input type="checkbox" name="isInternal" value="true" /> Internal note</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Comment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

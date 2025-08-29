@@ -1,0 +1,89 @@
+﻿@model TicketApplication.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Support Dashboard";
+}
+
+<h2 style="margin-bottom:6px;">Support Dashboard</h2>
+<p style="color:var(--muted);margin-bottom:16px;">Monitor and manage your support tickets</p>
+
+<div class="stat-grid">
+    <div class="stat">
+        <div class="label">Open Tickets</div>
+        <div class="value">@Model.Counts.OpenTickets</div>
+        <div class="trend trend-green">+12% from yesterday</div>
+    </div>
+    <div class="stat">
+        <div class="label">In Progress</div>
+        <div class="value">@Model.Counts.InProgressTickets</div>
+        <div class="trend trend-blue">+5% from yesterday</div>
+    </div>
+    <div class="stat">
+        <div class="label">Resolved</div>
+        <div class="value">@Model.Counts.ResolvedTickets</div>
+        <div class="trend trend-green">+8% from yesterday</div>
+    </div>
+    <div class="stat">
+        <div class="label">Urgent</div>
+        <div class="value">@Model.Counts.UrgentTickets</div>
+        <div class="trend trend-yellow">-2% from yesterday</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">Recent Tickets</h3>
+            <a asp-controller="Tickets" asp-action="Index" class="btn btn-link">View all →</a>
+        </div>
+
+        @functions {
+            string StatusBadge(string s) => s switch
+            {
+                "open" => "badge badge-red",
+                "in_progress" => "badge badge-yellow",
+                "waiting_for_customer" => "badge",
+                "resolved" => "badge badge-green",
+                "closed" => "badge",
+                _ => "badge"
+            };
+            string PriorityBadge(string p) => p switch
+            {
+                "urgent" => "badge badge-red",
+                "high" => "badge badge-yellow",
+                "medium" => "badge",
+                "low" => "badge",
+                _ => "badge"
+            };
+        }
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Category</th>
+                    <th>Customer</th>
+                    <th>Assigned</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.RecentTickets)
+                {
+                    <tr>
+                        <td>@t.Title</td>
+                        <td><span class="@StatusBadge(t.Status)">@t.Status.Replace("_", " ")</span></td>
+                        <td><span class="@PriorityBadge(t.Priority)">@t.Priority</span></td>
+                        <td>@t.Category.Replace("_", " ")</td>
+                        <td>@t.CustomerEmail</td>
+                        <td>@(t.AssignedTo ?? "—")</td>
+                        <td>@t.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><a asp-controller="Tickets" asp-action="Details" asp-route-id="@t.Id" class="btn btn-link">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

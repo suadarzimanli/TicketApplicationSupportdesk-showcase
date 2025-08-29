@@ -1,0 +1,79 @@
+﻿@model TicketApplication.Models.Ticket
+@{
+    ViewData["Title"] = "Create Ticket";
+}
+
+<h2 style="margin-bottom:6px;">Create Ticket</h2>
+<p style="color:var(--muted);margin-bottom:16px;">Submit a new support request</p>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-grid">
+                <div>
+                    <label asp-for="Title">Title *</label>
+                    <input asp-for="Title" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CustomerEmail">Customer Email *</label>
+                    <input asp-for="CustomerEmail" type="email" />
+                    <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                </div>
+
+                <div class="full">
+                    <label asp-for="Description">Description *</label>
+                    <textarea asp-for="Description" rows="5"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Priority">Priority</label>
+                    <select asp-for="Priority">
+                        @foreach (var p in new[] { "low", "medium", "high", "urgent" })
+                        {
+                            <option value="@p">@p</option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label asp-for="Category">Category</label>
+                    <select asp-for="Category">
+                        @foreach (var c in new[] { "technical", "billing", "feature_request", "bug_report", "general", "account" })
+                        {
+                            <option value="@c">@c.Replace("_", " ")</option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label asp-for="DueDate">Due Date</label>
+                    <input asp-for="DueDate" type="date" />
+                </div>
+
+                <div>
+                    <label asp-for="AssignedTo">Assign to Agent</label>
+                    <select asp-for="AssignedTo">
+                        <option value="">Unassigned</option>
+                        <option value="agent1@company.com">John Smith (Technical)</option>
+                        <option value="agent2@company.com">Sarah Johnson (Billing)</option>
+                        <option value="agent3@company.com">Mike Davis (General)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Index" class="btn">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Ticket</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

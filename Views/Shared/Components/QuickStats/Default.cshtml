@@ -1,0 +1,20 @@
+﻿@model TicketApplication.Data.DashboardCounts
+
+<div style="display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#f8fafc;">
+        <span style="font-size:14px;color:#475569;">Open Tickets</span>
+        <span style="background:#fee2e2;color:#991b1b;border-radius:999px;padding:2px 8px;font-weight:600;">@Model.OpenTickets</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#f8fafc;">
+        <span style="font-size:14px;color:#475569;">In Progress</span>
+        <span style="background:#fef9c3;color:#92400e;border-radius:999px;padding:2px 8px;font-weight:600;">@Model.InProgressTickets</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#f8fafc;">
+        <span style="font-size:14px;color:#475569;">Resolved</span>
+        <span style="background:#dcfce7;color:#166534;border-radius:999px;padding:2px 8px;font-weight:600;">@Model.ResolvedTickets</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:#f8fafc;">
+        <span style="font-size:14px;color:#475569;">Urgent</span>
+        <span style="background:#fde68a;color:#92400e;border-radius:999px;padding:2px 8px;font-weight:600;">@Model.UrgentTickets</span>
+    </div>
+</div>
